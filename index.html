@@ -83,6 +83,16 @@
     .space-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}.space-card{border:1px solid rgba(255,255,255,.1);border-radius:22px;overflow:hidden;background:rgba(255,255,255,.025);cursor:pointer;transition:.2s;position:relative}.space-card:hover{transform:translateY(-3px);border-color:rgba(239,184,51,.45)}.space-card.selected{border-color:var(--gold);box-shadow:0 0 0 2px rgba(239,184,51,.1)}.space-card img{width:100%;height:210px;object-fit:cover}.space-body{padding:18px}.space-body h3{font-size:27px;text-transform:uppercase}.space-body p{color:var(--muted);line-height:1.45;margin:7px 0 12px}.space-meta{display:flex;gap:8px;flex-wrap:wrap}.space-meta span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:6px 9px;color:#dccdad}.recommended-ribbon{position:absolute;left:12px;top:12px;background:var(--gold);color:#211a0c;font:800 11px var(--title);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:7px 11px;z-index:2}
     .result-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;margin-top:28px}.result-card{border:1px solid rgba(255,255,255,.1);border-radius:24px;background:rgba(255,255,255,.03);padding:24px}.result-card.highlight{background:linear-gradient(145deg,rgba(239,184,51,.11),rgba(217,52,38,.08));border-color:var(--line)}.result-card h3{text-transform:uppercase;font-size:27px}.summary-row{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}.summary-row:last-child{border:0}.summary-row span{color:var(--muted)}.summary-row strong{text-align:right}.money{font:800 clamp(38px,6vw,56px)/1 var(--title);color:var(--gold2);margin:12px 0}.deposit{font:700 19px var(--title);color:#eadfcf}.legal{font-size:12px;line-height:1.5;color:#a99b86;margin-top:14px}.check-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:9px}.check-list li{display:flex;gap:9px;color:#d7c9b5;line-height:1.35}.check-list li:before{content:"✓";color:var(--gold);font-weight:900}.check-list.no li:before{content:"×";color:#ff7768}
     .contact-box{margin-top:20px;padding:22px;border-radius:22px;background:#15130e;border:1px solid var(--line)}.contact-grid{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}.contact-grid .field{min-width:0}.contact-grid .btn{white-space:nowrap}
+    button.space-card{display:block;width:100%;padding:0;color:inherit;text-align:left}
+    button.space-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    button.space-card .space-body,button.space-card .space-name,button.space-card .space-description{display:block}
+    button.space-card .space-name{font:700 27px var(--title);text-transform:uppercase}
+    button.space-card .space-description{color:var(--muted);line-height:1.45;margin:7px 0 12px}
+    .space-grid[hidden],.space-options-label[hidden]{display:none}
+    .space-options-label{margin:28px 0 -14px;color:var(--gold);font:700 18px var(--title)}
+    .company-export summary{cursor:pointer;color:var(--cream);font:700 22px var(--title)}
+    .company-export .form-grid{margin-top:18px}
+    .company-export .mini-actions{margin-top:18px}
     .mini-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.mini-btn{border:1px solid rgba(255,255,255,.12);background:transparent;color:#d8cab6;border-radius:999px;padding:9px 12px;font:700 11px var(--title);letter-spacing:.08em;text-transform:uppercase}
     .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#f6ead5;color:#1c170f;border-radius:999px;padding:11px 17px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99}.toast.show{opacity:1;transform:translate(-50%,0)}
     .footer-note{text-align:center;color:#887b68;font-size:12px;margin-top:18px}
@@ -162,6 +172,8 @@
     <section class="screen" id="spaceScreen"><div class="content">
       <p class="eyebrow">Paso 6 · El lugar</p><h2 class="title">Elige el espacio para <span>tu celebración</span></h2><p class="lead" id="spaceLead">Solo te mostramos espacios compatibles con la cantidad de invitados.</p>
       <div class="space-grid" id="spaceGrid"></div>
+      <h3 class="space-options-label" id="extraSpacesLabel" hidden>Otros espacios · sujetos a confirmación</h3>
+      <div class="space-grid" id="extraSpaces" hidden></div>
       <div class="actions end"><button class="back" onclick="goBack()">← Volver</button><button class="btn btn-primary" id="spaceNext" onclick="nextFromSpace()" disabled>Ver mi cotización →</button></div>
     </div></section>
 
@@ -169,6 +181,19 @@
       <p class="eyebrow">Tu propuesta personalizada</p><h2 class="title">Tu evento en <span>Toro Brasas</span></h2><p class="lead">Revisa el resumen y envíalo a Administración para confirmar disponibilidad y precio final.</p>
       <div class="result-layout" id="resultLayout"></div>
       <div class="contact-box"><div class="contact-grid"><div class="field"><label for="customerName">Tu nombre</label><input id="customerName" type="text" autocomplete="name" placeholder="Nombre completo" oninput="state.name=this.value.trim()"></div><button class="btn btn-wa" onclick="sendWhatsApp()">Enviar por WhatsApp ↗</button></div><div class="mini-actions"><button class="mini-btn" onclick="copySummary()">Copiar resumen</button><button class="mini-btn" onclick="restartQuote()">Crear otra cotización</button><a class="mini-btn" href="https://maps.app.goo.gl/Enc9t1j5WKPFsXiF6" target="_blank" rel="noopener">Ver ubicación</a></div></div>
+      <details class="section-box company-export" id="companyExport">
+        <summary>Evento empresa</summary>
+        <form id="companyForm">
+          <div class="form-grid">
+            <div class="field"><label for="companyName">Nombre de la empresa</label><input id="companyName" autocomplete="organization" maxlength="120" required></div>
+            <div class="field"><label for="companyRtn">RTN</label><input id="companyRtn" inputmode="numeric" maxlength="24" required></div>
+          </div>
+          <div class="mini-actions">
+            <button class="mini-btn" name="format" value="pdf">Descargar PDF</button>
+            <button class="mini-btn" name="format" value="jpg">Compartir imagen</button>
+          </div>
+        </form>
+      </details>
       <div class="actions"><button class="back" onclick="goBack()">← Modificar espacio</button></div>
     </div></section>
   </main>
@@ -227,7 +252,7 @@ const screenOrder=['eventScreen','guestsScreen','dateScreen','foodModeScreen','m
 function money(v){return CURRENCY.format(Math.round(v)).replace('HNL','L').trim()}
 function totalGuests(){return state.adults+state.children}
 function eventName(){return EVENT_TYPES.find(x=>x.id===state.eventType)?.name||'Evento'}
-function selectedSpace(){return SPACES.find(x=>x.id===state.space)||null}
+function selectedSpace(){return [...compatibleSpaces(), ...additionalSpaces()].find(space => space.id === state.space) || null;}
 function durationInfo(){const n=totalGuests();if(n<50)return {hours:4,label:'4 horas'};if(n<=80)return {hours:5,label:'5 horas'};return {hours:6,label:'5 a 6 horas'};}
 function todayISO(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
 function dateDiffDays(value){if(!value)return null;const a=new Date(todayISO()+'T00:00:00');const b=new Date(value+'T00:00:00');return Math.round((b-a)/86400000)}
@@ -286,6 +311,7 @@ else if(route==='kids'){document.getElementById('menuLead').textContent='El men�
 function nextFromMenu(){if(state.foodMode==='event-menu'||(state.foodMode==='auto'&&state.autoRoute==='event-menu')){if(state.adults>0&&(!state.adultMenu||!state.entry||!state.sides||!state.dessert)){showToast('Completa las opciones del menú.');return}}if(state.foodMode==='grill'){if(!state.grillTier && state.grillOptions.length){state.grillTier=state.grillOptions[0].id;}if(!state.grillTier){showToast('Selecciona una combinación.');return}}renderSpaces();goToScreen('spaceScreen')}
 
 function compatibleSpaces(){const n=totalGuests();let list=SPACES.filter(s=>n>=s.min&&n<=s.max);if(!list.length&&n<=300)return [{id:'special',name:'Configuración especial de áreas',min:n,max:n,img:'assets/gran-evento.jpg',desc:'Para este tamaño de grupo, Administración combinará o asignará las áreas más adecuadas.',tags:['Por confirmar','Atención personalizada']}];return list;}
+function additionalSpaces(){const guests=totalGuests();return SPACES.filter(space => guests < space.min);}
 function recommendedSpaceId(list){const ids=list.map(x=>x.id);const pref={
   'cumple-infantil':['juegos','cabanitas','plaza','salon','gran-evento','special'],
   'corporativo':['salon','gran-cabana','gran-evento','special','plaza'],
@@ -296,9 +322,41 @@ function recommendedSpaceId(list){const ids=list.map(x=>x.id);const pref={
   'reunion':['plaza','cabanitas','gran-cabana','salon','juegos','gran-evento','special'],
   'otro':['salon','plaza','cabanitas','gran-cabana','juegos','gran-evento','special']
   }[state.eventType]||[];return pref.find(id=>ids.includes(id))||ids[0];}
-function renderSpaces(){const list=compatibleSpaces(),rec=recommendedSpaceId(list);if(!list.some(x=>x.id===state.space))state.space=rec||list[0]?.id||'';document.getElementById('spaceLead').textContent=list[0]?.id==='special'?'No existe un espacio individual con ese rango exacto; Administración preparará una configuración especial.':'Solo te mostramos espacios compatibles con la cantidad de invitados.';document.getElementById('spaceGrid').innerHTML=list.map(s=>`<article class="space-card ${state.space===s.id?'selected':''}" data-id="${s.id}" onclick="chooseSpace('${s.id}')">${s.id===rec?'<span class="recommended-ribbon">Recomendado</span>':''}<img src="${s.img}" alt="${s.name}"><div class="space-body"><h3>${s.name}</h3><p>${s.desc}</p><div class="space-meta">${s.tags.map(t=>`<span>${t}</span>`).join('')}</div></div></article>`).join('');document.getElementById('spaceNext').disabled=!state.space;}
-function chooseSpace(id){state.space=id;selectCard(document.getElementById('spaceGrid'),'.space-card',id);document.getElementById('spaceNext').disabled=false;}
-function nextFromSpace(){if(!state.space){const list=compatibleSpaces();if(list.length){state.space=recommendedSpaceId(list)||list[0].id;renderSpaces();}else{return}}renderResult();goToScreen('resultScreen')}
+function renderSpaces() {
+  const compatible = compatibleSpaces();
+  const additional = additionalSpaces();
+  const recommended = recommendedSpaceId(compatible);
+  if (![...compatible, ...additional].some(space => space.id === state.space)) {
+    state.space = recommended || '';
+  }
+  document.getElementById('spaceLead').textContent = 'Puedes elegir el espacio recomendado o cualquiera de las alternativas disponibles para tu grupo.';
+  const renderCard = (space, needsConfirmation) => `<button type="button" class="space-card" data-id="${space.id}" aria-pressed="false" onclick="chooseSpace('${space.id}')">
+    ${space.id === recommended ? '<span class="recommended-ribbon">Recomendado</span>' : ''}
+    <img src="${space.img}" alt="">
+    <span class="space-body"><strong class="space-name">${space.name}</strong><span class="space-description">${space.desc}</span><span class="space-meta">${space.tags.map(tag => `<span>${tag}</span>`).join('')}${needsConfirmation ? '<span>Sujeto a confirmación</span>' : ''}</span></span>
+  </button>`;
+  document.getElementById('spaceGrid').innerHTML = compatible.map(space => renderCard(space, false)).join('');
+  document.getElementById('extraSpacesLabel').hidden = !additional.length;
+  const extraGrid = document.getElementById('extraSpaces');
+  extraGrid.hidden = !additional.length;
+  extraGrid.innerHTML = additional.map(space => renderCard(space, true)).join('');
+  chooseSpace(state.space);
+}
+function chooseSpace(id) {
+  if (id && ![...compatibleSpaces(), ...additionalSpaces()].some(space => space.id === id)) return;
+  state.space = id;
+  document.querySelectorAll('#spaceScreen .space-card').forEach(card => {
+    const selected = card.dataset.id === id;
+    card.classList.toggle('selected', selected);
+    card.setAttribute('aria-pressed', String(selected));
+  });
+  document.getElementById('spaceNext').disabled = !id;
+}
+function nextFromSpace() {
+  if (!selectedSpace()) return;
+  renderResult();
+  goToScreen('resultScreen');
+}
 
 function selectedGrillOption(){return state.grillOptions.find(x=>x.id===state.grillTier)||recommendedGrill()}
 function quoteDetails(){if(totalGuests()>300||state.foodMode==='special')return {special:true,total:null,title:'Cotización especial',lines:['Más de 300 invitados','Propuesta personalizada por Administración']};let mode=state.foodMode,route=mode==='auto'?state.autoRoute:mode;if(route==='kids')return {total:state.children*KID_MENU_PRICE,title:'Menú infantil',lines:[`${state.children} cajitas infantiles`,`Nuggets, papas y dos refrescos`]};if(route==='grill'){const o=selectedGrillOption(),drinks=state.adults*state.drinks*50,kids=state.children*KID_MENU_PRICE;return {total:o.combo.cost+drinks+kids,title:`Parrilladas · ${o.label}`,lines:[...comboLines(o.combo),`${o.combo.cap} porciones aproximadas`,state.drinks?`${state.drinks} refresco${state.drinks>1?'s':''} por adulto`:'Sin refrescos incluidos',...(state.children?[`${state.children} cajitas infantiles`]:[])]};}if(route==='ala'){const item=ALA_CARTE.find(x=>x.id===state.aLaCarte)||ALA_CARTE[0];return {total:calculateAlaCarteTotal(state.adults, state.children, state.drinks, item.id),title:'Menú a la carta',lines:[`${state.adults} × ${item.name}`,state.drinks?`${state.drinks} refresco${state.drinks>1?'s':''} por adulto`:'Sin refrescos incluidos',...(state.children?[`${state.children} cajitas infantiles`]:[])]};}const item=ADULT_MENUS.find(x=>x.id===state.adultMenu)||ADULT_MENUS[0];return {total:state.adults*item.price+state.children*KID_MENU_PRICE,title:`Menú completo · ${item.level}`,lines:[...(state.adults?[`${state.adults} × ${item.name}`,state.entry,state.sides,state.dessert,'Dos refrescos por adulto']:[]),...(state.children?[`${state.children} cajitas infantiles con papas y dos refrescos`]:[])]};}
@@ -307,7 +365,7 @@ function policiesHTML(){const n=totalGuests();return `<ul class="check-list"><li
 function renderResult(){const q=quoteDetails(),space=selectedSpace(),duration=durationInfo();const result=document.getElementById('resultLayout');if(q.special){result.innerHTML=`<div class="result-card highlight"><h3>Evento de gran formato</h3><div class="money">Precio por confirmar</div><p>Tu solicitud supera las 300 personas. Administración preparará una propuesta especial.</p></div><div class="result-card"><h3>Información enviada</h3><div class="summary-row"><span>Evento</span><strong>${eventName()}</strong></div><div class="summary-row"><span>Invitados</span><strong>${totalGuests()}</strong></div><div class="summary-row"><span>Fecha</span><strong>${formatDate(state.date)}</strong></div></div>`;return}const dep=1000,details=resultDetails();result.innerHTML=`<div class="result-card highlight"><h3>Total estimado</h3><div class="money">${money(q.total)}</div><div class="deposit">Anticipo para reservar: ${money(dep)}</div><p class="legal">Precios estimados. Pueden variar o aplicar cargos adicionales. La cotización exacta se confirma al +504 9374-8893.</p><hr style="border:0;border-top:1px solid rgba(255,255,255,.08);margin:20px 0"><h3>${q.title}</h3><ul class="check-list">${q.lines.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="result-card"><h3>Resumen del evento</h3><div class="summary-row"><span>Celebración</span><strong>${eventName()}</strong></div><div class="summary-row"><span>Fecha</span><strong>${formatDate(state.date)}</strong></div><div class="summary-row"><span>Hora</span><strong>${state.time}</strong></div><div class="summary-row"><span>Duración</span><strong>${duration.label}</strong></div><div class="summary-row"><span>Adultos</span><strong>${state.adults}</strong></div><div class="summary-row"><span>Niños</span><strong>${state.children}</strong></div><div class="summary-row"><span>Espacio</span><strong>${space?space.name:'Por confirmar'}</strong></div></div><div class="result-card"><h3>Incluye</h3><ul class="check-list">${details.included.map(x=>`<li>${x}</li>`).join('')}</ul><h3 style="margin-top:22px">No incluye</h3><ul class="check-list no">${details.excluded.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="result-card"><h3>Condiciones de reserva</h3>${policiesHTML()}</div>`;}
 function summaryText(){const q=quoteDetails(),space=selectedSpace(),duration=durationInfo();const lines=[`Hola, quiero consultar la disponibilidad para un evento en Restaurante Toro Brasas y Carbón.`,``,`Nombre: ${state.name||'Por indicar'}`,`Tipo de evento: ${eventName()}`,`Fecha tentativa: ${formatDate(state.date)}`,`Hora de inicio: ${state.time}`,`Duración estimada: ${duration.label}`,`Adultos: ${state.adults}`,`Niños: ${state.children}`,`Total de invitados: ${totalGuests()}`,``,`Propuesta gastronómica: ${q.title}`,...q.lines.map(x=>`- ${x}`),``,`Espacio de interés: ${space?space.name:'Por confirmar'}`,`Total estimado: ${q.total===null?'Por confirmar':money(q.total)}`,`Anticipo para reservar: ${q.total===null?'Por confirmar':money(1000)}`,``,`Quisiera confirmar disponibilidad, cargos de servicio y recibir la cotización exacta.`];return lines.join('\n')}
 function sendWhatsApp(){const input=document.getElementById('customerName');state.name=input.value.trim();if(!state.name){showToast('Escribe tu nombre antes de enviar.');input.focus();return}window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(summaryText())}`,'_blank','noopener')}
-function restartQuote(){state=initialState();historyStack=[];renderEventCards();goToScreen('eventScreen',false)}
+function restartQuote(){state=initialState();historyStack=[];document.getElementById('companyForm').reset();document.getElementById('companyExport').open=false;renderEventCards();goToScreen('eventScreen',false)}
 async function copySummary(){try{await navigator.clipboard.writeText(summaryText());showToast('Resumen copiado.')}catch{const ta=document.createElement('textarea');ta.value=summaryText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('Resumen copiado.')}}
 
 renderEventCards();updateProgress();
@@ -321,5 +379,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('spaceNext')?.addEventListener('click',e=>{e.preventDefault();nextFromSpace();});
 });
 </script>
+<script src="company-quote.js"></script>
 </body>
 </html>
