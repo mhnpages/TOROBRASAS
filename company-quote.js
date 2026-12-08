@@ -9,6 +9,35 @@
   const margin = 64;
   const gold = '#986117';
   const dark = '#27231e';
+  const options = [
+    { input: form.querySelector('#extraDessert'), label: 'Rosquilla en miel', unit: 'por persona', price: 80, priceId: 'dessertPrice' },
+    { input: form.querySelector('#extraWine'), label: 'Botella de vino', unit: 'por botella', price: 600, priceId: 'winePrice' }
+  ].filter(option => option.input);
+
+  function readExtras() {
+    const lines = [];
+    let subtotal = 0;
+    for (const { input, label, price } of options) {
+      const quantity = input.value === '' ? 0 : input.valueAsNumber;
+      const total = quantity * price;
+      if (!input.validity.valid || !Number.isSafeInteger(total) || !Number.isSafeInteger(subtotal + total)) return null;
+      if (quantity > 0) lines.push({ label, quantity, price, total });
+      subtotal += total;
+    }
+    return { lines, subtotal };
+  }
+
+  const extrasSubtotal = form.querySelector('#extrasSubtotal');
+  function updateExtrasSubtotal() {
+    const extras = readExtras();
+    if (extrasSubtotal) extrasSubtotal.value = extras ? formatAmount(extras.subtotal) : 'Revisa las cantidades';
+  }
+
+  for (const { input, unit, price, priceId } of options) {
+    document.getElementById(priceId).textContent = `· ${formatAmount(price)} ${unit}`;
+    input.addEventListener('input', updateExtrasSubtotal);
+  }
+  form.addEventListener('reset', () => queueMicrotask(updateExtrasSubtotal));
 
   function loadImage(src) {
     return new Promise((resolve, reject) => {
@@ -26,8 +55,10 @@
     ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h);
   }
 
-  async function buildImage(company, rtn) {
+  async function buildImage(company, rtn, extras) {
     const quote = quoteDetails();
+    const total = quote.total === null ? null : quote.total + extras.subtotal;
+    if (total !== null && !Number.isSafeInteger(total)) throw new Error('El total supera el importe admitido.');
     const space = selectedSpace();
     const event = eventName();
     const date = formatDate(state.date);
@@ -89,7 +120,8 @@
     text('Cotización empresarial', headerX, 110, 43, 700, '#fff');
 
     const bodyWidth = width - 2 * margin;
-    let y = block(company, margin, 209, bodyWidth, 34, 700);
+    const nameSize = company.length > 72 ? 27 : 34;
+    let y = block(company, margin, 209, bodyWidth, nameSize, 700);
     text(`RTN ${rtn}`, margin, y + 2, 21, 400, '#61584c');
     y += 42;
     text(`${event} · ${date}`, margin, y, 20, 700);
@@ -98,7 +130,7 @@
 
     ctx.fillStyle = '#f5efe4'; ctx.fillRect(margin, y, bodyWidth, 90);
     text(quote.special ? 'TOTAL' : 'TOTAL ESTIMADO', margin + 20, y + 32, 17, 700, gold);
-    text(quote.special ? 'Por confirmar' : formatAmount(quote.total), margin + 20, y + 72, 37, 700);
+    text(total === null ? 'Por confirmar' : formatAmount(total), margin + 20, y + 72, 37, 700);
     if (!quote.special) text(`Anticipo ${formatAmount(1000)}`, 640, y + 52, 22, 700);
     y += 126;
 
@@ -117,6 +149,14 @@
       cover(ctx, photo, right, spaceY, columnWidth, 206);
       spaceY += 227;
       spaceY = block('Foto de referencia · Espacio sujeto a disponibilidad.', right, spaceY, columnWidth, 16, 400, '#61584c');
+    }
+    if (extras.lines.length) {
+      spaceY = block('Opciones adicionales', right, spaceY + 13, columnWidth, 19, 700, gold);
+      for (const item of extras.lines) {
+        spaceY = block(`${item.quantity} × ${item.label} a ${formatAmount(item.price)} = ${formatAmount(item.total)}`, right, spaceY, columnWidth, 17) + 2;
+      }
+      spaceY = block(`Subtotal de adicionales ${formatAmount(extras.subtotal)}`, right, spaceY + 3, columnWidth, 17, 700);
+      if (quote.total !== null) spaceY = block(`Subtotal del menú ${formatAmount(quote.total)}`, right, spaceY, columnWidth, 17);
     }
     y = Math.max(menuY, spaceY) + 28;
 
@@ -189,11 +229,16 @@
       showToast('Escribe el nombre de la empresa y el RTN.');
       return;
     }
+    const extras = readExtras();
+    if (!extras) {
+      showToast('Revisa las cantidades de los adicionales.');
+      return;
+    }
     const image = event.submitter?.value === 'jpg';
     const buttons = [...form.querySelectorAll('button')];
     buttons.forEach(button => { button.disabled = true; });
     try {
-      const jpeg = await buildImage(company, rtn);
+      const jpeg = await buildImage(company, rtn, extras);
       const stem = 'Cotizacion-Toro-Brasas';
       const blob = image ? jpeg : buildPdf(jpeg);
       const file = new File([blob], `${stem}.${image ? 'jpg' : 'pdf'}`, { type: blob.type });

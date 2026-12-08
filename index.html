@@ -93,6 +93,9 @@
     .company-export summary{cursor:pointer;color:var(--cream);font:700 22px var(--title)}
     .company-export .form-grid{margin-top:18px}
     .company-export .mini-actions{margin-top:18px}
+    .company-extras{min-width:0}
+    .company-extras legend{padding:0 6px;color:var(--gold);font:700 18px var(--title)}
+    .company-extras .form-grid{margin-top:0}
     .mini-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.mini-btn{border:1px solid rgba(255,255,255,.12);background:transparent;color:#d8cab6;border-radius:999px;padding:9px 12px;font:700 11px var(--title);letter-spacing:.08em;text-transform:uppercase}
     .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#f6ead5;color:#1c170f;border-radius:999px;padding:11px 17px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99}.toast.show{opacity:1;transform:translate(-50%,0)}
     .footer-note{text-align:center;color:#887b68;font-size:12px;margin-top:18px}
@@ -188,6 +191,22 @@
             <div class="field"><label for="companyName">Nombre de la empresa</label><input id="companyName" autocomplete="organization" maxlength="120" required></div>
             <div class="field"><label for="companyRtn">RTN</label><input id="companyRtn" inputmode="numeric" maxlength="24" required></div>
           </div>
+          <fieldset class="section-box company-extras">
+            <legend>Opciones adicionales</legend>
+            <div class="form-grid">
+              <div class="field">
+                <label for="extraDessert">Postre · Rosquilla en miel <span id="dessertPrice"></span></label>
+                <input id="extraDessert" type="number" inputmode="numeric" min="0" step="1" value="0" aria-describedby="dessertHint">
+                <small id="dessertHint">Cantidad de personas</small>
+              </div>
+              <div class="field">
+                <label for="extraWine">Botella de vino <span id="winePrice"></span></label>
+                <input id="extraWine" type="number" inputmode="numeric" min="0" step="1" value="0" aria-describedby="wineHint">
+                <small id="wineHint">Cantidad de botellas</small>
+              </div>
+            </div>
+            <p>Subtotal de adicionales <output id="extrasSubtotal" for="extraDessert extraWine">L 0.00</output></p>
+          </fieldset>
           <div class="mini-actions">
             <button class="mini-btn" name="format" value="pdf">Descargar PDF</button>
             <button class="mini-btn" name="format" value="jpg">Compartir imagen</button>
@@ -379,6 +398,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('spaceNext')?.addEventListener('click',e=>{e.preventDefault();nextFromSpace();});
 });
 </script>
-<script src="company-quote.js"></script>
+<script src="company-quote.js?v=2"></script>
 </body>
 </html>
