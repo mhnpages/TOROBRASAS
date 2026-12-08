@@ -6,6 +6,10 @@
   const formatAmount = value => `L ${amount.format(value)}`;
   const width = 1020;
   const height = 1320;
+  const exportSettings = {
+    pdf: { scale: 2.5, quality: 0.87 },
+    jpg: { scale: 2, quality: 0.86 }
+  };
   const margin = 64;
   const gold = '#986117';
   const dark = '#27231e';
@@ -55,7 +59,7 @@
     ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h);
   }
 
-  async function buildImage(company, rtn, extras) {
+  async function buildImage(company, rtn, extras, { scale, quality }) {
     const quote = quoteDetails();
     const total = quote.total === null ? null : quote.total + extras.subtotal;
     if (total !== null && !Number.isSafeInteger(total)) throw new Error('El total supera el importe admitido.');
@@ -76,9 +80,11 @@
     ]);
 
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = width * scale;
+    canvas.height = height * scale;
     const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.scale(scale, scale);
+    ctx.imageSmoothingQuality = 'high';
     const text = (value, x, y, size, weight = 400, color = dark) => {
       ctx.font = `${weight} ${size}px Arial, sans-serif`;
       ctx.fillStyle = color;
@@ -172,12 +178,15 @@
     ctx.fillStyle = '#e7dbc7'; ctx.fillRect(margin, 1261, bodyWidth, 2);
     text(`TORO BRASAS Y CARBÓN  ·  Reservas +${WHATSAPP.slice(0, 3)} ${WHATSAPP.slice(3, 7)}-${WHATSAPP.slice(7)}`, margin, 1291, 18, 700);
     return new Promise((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo generar la imagen.')), 'image/jpeg', 0.83);
+      canvas.toBlob(blob => {
+        if (blob) resolve({ blob, pixelWidth: canvas.width, pixelHeight: canvas.height });
+        else reject(new Error('No se pudo generar la imagen.'));
+      }, 'image/jpeg', quality);
     });
   }
 
   // Embed the compressed quote image on a single Letter page without external libraries.
-  function buildPdf(jpeg) {
+  function buildPdf({ blob, pixelWidth, pixelHeight }) {
     const encoder = new TextEncoder();
     const parts = [];
     const offsets = [0];
@@ -200,7 +209,7 @@
     object(1, '<< /Type /Catalog /Pages 2 0 R >>');
     object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
     object(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Quote 4 0 R >> >> /Contents 5 0 R >>');
-    object(4, `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.size} >>`, jpeg);
+    object(4, `<< /Type /XObject /Subtype /Image /Width ${pixelWidth} /Height ${pixelHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${blob.size} >>`, blob);
     const commands = 'q\n612 0 0 792 0 0 cm\n/Quote Do\nQ\n';
     object(5, `<< /Length ${commands.length} >>`, encoder.encode(commands));
     const xref = length;
@@ -234,14 +243,15 @@
       showToast('Revisa las cantidades de los adicionales.');
       return;
     }
-    const image = event.submitter?.value === 'jpg';
+    const format = event.submitter?.value === 'jpg' ? 'jpg' : 'pdf';
+    const image = format === 'jpg';
     const buttons = [...form.querySelectorAll('button')];
     buttons.forEach(button => { button.disabled = true; });
     try {
-      const jpeg = await buildImage(company, rtn, extras);
+      const jpeg = await buildImage(company, rtn, extras, exportSettings[format]);
       const stem = 'Cotizacion-Toro-Brasas';
-      const blob = image ? jpeg : buildPdf(jpeg);
-      const file = new File([blob], `${stem}.${image ? 'jpg' : 'pdf'}`, { type: blob.type });
+      const blob = image ? jpeg.blob : buildPdf(jpeg);
+      const file = new File([blob], `${stem}.${format}`, { type: blob.type });
       if (image && navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: 'Cotización Toro Brasas' });
